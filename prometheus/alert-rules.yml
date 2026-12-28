@@ -1,0 +1,39 @@
+groups:
+  - name: infrastructure-alerts
+    rules:
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High CPU usage detected
+          description: Linux CPU usage has exceeded 80% for 2 minutes.
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High memory usage detected
+          description: Linux memory usage has exceeded 85% for 2 minutes.
+
+      - alert: LowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"})) * 100 > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Low disk space detected
+          description: Root filesystem usage has exceeded 85%.
+
+      - alert: DockerContainerMetricsUnavailable
+        expr: absent(container_last_seen{name!=""})
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Docker container metrics unavailable
+          description: cAdvisor is not reporting Docker container metrics. Check Docker storage compatibility and cAdvisor.
